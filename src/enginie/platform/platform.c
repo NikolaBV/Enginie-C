@@ -16,7 +16,7 @@ int initialize_sdl(void)
     if (!SDL_Init(SDL_INIT_VIDEO))
     {
         fprintf(stderr, "Couldn't initialize SDL: %s", SDL_GetError());
-        return false;
+        return 1;
     }
 
     window = SDL_CreateWindow(NULL, WINDOW_WIDTH, WINDOW_HEIGHT, 0);
@@ -24,7 +24,7 @@ int initialize_sdl(void)
     if (!window)
     {
         fprintf(stderr, "Couldn't init window, %s", SDL_GetError());
-        return false;
+        return 1;
     }
 
     renderer = SDL_CreateRenderer(window, NULL);
@@ -32,11 +32,11 @@ int initialize_sdl(void)
     if (!renderer)
     {
         fprintf(stderr, "Couldn't create renderer: %s\n", SDL_GetError());
-        return false;
+        return 1;
     }
 
     SDL_SetRenderVSync(renderer, 1);
-    return true;
+    return 0;
 }
 
 void process_input(void)

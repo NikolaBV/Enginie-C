@@ -7,14 +7,16 @@
 
 int main(void)
 {
-    if (!initialize_sdl())
+    if (initialize_sdl() != 0)
     {
+        destroy_window();
         return 1;
     }
     is_game_running = true;
 
     if (setup() != 0)
     {
+        destroy_window();
         return 1;
     }
 
