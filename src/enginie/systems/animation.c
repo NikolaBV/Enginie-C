@@ -19,6 +19,7 @@ void update_animation_system(int entity_id, float delta_time)
 
         animation->time_in_frame += delta_time;
         assert(animation_clip->frame_duration > 0.0f);
+
         while (animation->time_in_frame >= animation_clip->frame_duration)
         {
             animation->time_in_frame -= animation_clip->frame_duration;
@@ -61,6 +62,10 @@ void update_animation_selection_system(int entity_id)
         VelocityComponent *velocity = &components->velocity_components[entity_id];
         AnimationComponent *animation = &components->animation_components[entity_id];
 
+        //todo possible fix when we add animations that are not looping
+        // if(animation->active_clip == CLIP_ATTACK && !animation->finished){
+        //     return
+        // }
         bool is_moving = (fabsf(velocity->x) > 0.001f || fabsf(velocity->y) > 0.001f);
         animation_play(animation, is_moving ? CLIP_WALK : CLIP_IDLE);
     }

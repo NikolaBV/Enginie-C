@@ -23,9 +23,11 @@ int main(void)
     while (is_game_running)
     {
         process_input();
+        
         Uint64 current_ticks = SDL_GetTicks();
         float frame_time = (current_ticks - last_frame_time) / 1000.0f;
         last_frame_time = current_ticks;
+
         if (frame_time > 0.25f)
             frame_time = 0.25f;
 

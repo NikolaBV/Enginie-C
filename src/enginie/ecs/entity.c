@@ -53,7 +53,7 @@ void add_sprite_component_to_entity(int entity_id, uint32_t texture_id, uint32_t
     }
     if (scale_y <= 0)
     {
-        scale_x = 1;
+        scale_y = 1;
     }
     components->sprite_components[entity_id].scale_x = scale_x;
     components->sprite_components[entity_id].scale_y = scale_y;
