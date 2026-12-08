@@ -5,7 +5,7 @@
 #include "enginie/systems/render.h"
 #include <enginie/systems/collision.h>
 
-void update_render_system(int entity_id, SDL_Renderer *renderer)
+void update_render_system(int entity_id, SDL_Renderer *renderer, SDL_FRect *camera)
 {
     assert(entity_id >= 0 && entity_id < MAX_ENTITIES);
 
@@ -39,19 +39,19 @@ void update_render_system(int entity_id, SDL_Renderer *renderer)
         }
 
         SDL_FRect src_rect = {src_rect_x, facing_row * sprite->sprite_height, sprite->sprite_width, sprite->sprite_height};
-        SDL_FRect dest_rect = {position->x, position->y, sprite->sprite_width * sprite->scale_x, sprite->sprite_height * sprite->scale_y};
+        SDL_FRect dest_rect = {position->x - camera->x, position->y - camera->y, sprite->sprite_width * sprite->scale_x, sprite->sprite_height * sprite->scale_y};
 
         SDL_RenderTextureRotated(renderer, entity_texture, &src_rect, &dest_rect, 0.0, NULL, flip ? SDL_FLIP_HORIZONTAL : SDL_FLIP_NONE);
     }
 }
 
-void render_collider_debug(int entity_id, SDL_Renderer *renderer)
+void render_collider_debug(int entity_id, SDL_Renderer *renderer, SDL_FRect *camera)
 {
     if (does_entity_have_component(entity_id, Collision_Component_Signature) && does_entity_have_component(entity_id, Position_Component_Signature))
     {
         Bounds bounds = collider_bounds(entity_id);
 
-        SDL_FRect collision_rect = {bounds.left, bounds.top, bounds.right - bounds.left, bounds.bottom - bounds.top};
+        SDL_FRect collision_rect = {bounds.left - camera->x, bounds.top - camera->y, bounds.right - bounds.left, bounds.bottom - bounds.top};
 
         CollisionComponent *collision = &components->collision_components[entity_id];
 
@@ -73,7 +73,7 @@ void render_collider_debug(int entity_id, SDL_Renderer *renderer)
     }
 }
 
-void render_health_bar(int entity_id, SDL_Renderer *renderer)
+void render_health_bar(int entity_id, SDL_Renderer *renderer, SDL_FRect *camera)
 {
     assert(entity_id >= 0 && entity_id < MAX_ENTITIES);
 
@@ -94,11 +94,39 @@ void render_health_bar(int entity_id, SDL_Renderer *renderer)
     float width = (float)(sprite->sprite_width * sprite->scale_x);
     float fraction = (float)health->health / (float)health->max_health;
 
-    SDL_FRect back = {position->x, position->y - 10.0f, width, 6.0f};
-    SDL_FRect front = {position->x, position->y - 10.0f, width * fraction, 6.0f};
+    SDL_FRect back = {position->x - camera->x, position->y - 10.0f - camera->y, width, 6.0f};
+    SDL_FRect front = {position->x - camera->x, position->y - 10.0f - camera->y, width * fraction, 6.0f};
 
     SDL_SetRenderDrawColor(renderer, 60, 20, 30, 255);
     SDL_RenderFillRect(renderer, &back);
     SDL_SetRenderDrawColor(renderer, 80, 220, 120, 255);
     SDL_RenderFillRect(renderer, &front);
+}
+
+void update_map_drawing_system(SDL_FRect *camera, SDL_Renderer *renderer, int map_height, int map_width, int tile_size, uint8_t tiles[map_width][map_height])
+{
+    int draw_at_x = 0;
+    int draw_at_y = 0;
+
+    for (int x = 0; x < map_height; x++)
+    {
+        for (int y = 0; y < map_width; y++)
+        {
+            SDL_FRect tile = {draw_at_x - camera->x, draw_at_y - camera->y, tile_size, tile_size};
+
+            if (tiles[x][y] == 0)
+            {
+                SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
+            }
+            else if (tiles[x][y] == 1)
+            {
+                SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
+            }
+            SDL_RenderRect(renderer, &tile);
+
+            draw_at_x += tile_size;
+        }
+        draw_at_y += tile_size;
+        draw_at_x = 0;
+    }
 }

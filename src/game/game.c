@@ -12,12 +12,15 @@
 #include "enginie/systems/movement.h"
 #include "enginie/systems/render.h"
 #include "enginie/systems/health.h"
+#include "enginie/systems/camera.h"
 #include "enginie/systems/collision.h"
 #include "game/content.h"
 #include "game/game.h"
 
 #define BUMP_DAMAGE 10
 #define TREE_HEAL 15
+
+SDL_FRect camera = {0, 0, 800, 600};
 
 static void on_collision_enter(int a, int b)
 {
@@ -108,20 +111,25 @@ int setup(void)
     add_sprite_component_to_entity(tree_entity, texture_id_of_tree, 32, 54, 3, 3);
     add_collision_component_to_entity(tree_entity, 36, 90, 24, 48, true, false, LAYER_WORLD, LAYER_WORLD);
 
-    int floor = create_entity();
-    add_position_component_to_entity(floor, 0, 300);
-    add_sprite_component_to_entity(floor, floor_texture_id, 32, 32, 25, 3);
+    // int floor = create_entity();
+    // add_position_component_to_entity(floor, 0, 300);
+    // add_sprite_component_to_entity(floor, floor_texture_id, 32, 32, 25, 3);
 
-    SpriteComponent *floor_sprite = &components->sprite_components[floor];
-    add_collision_component_to_entity(floor, 0, 42, floor_sprite->sprite_width * floor_sprite->scale_x,
-                                      floor_sprite->sprite_height, true, false, LAYER_WORLD, LAYER_WORLD);
+    // SpriteComponent *floor_sprite = &components->sprite_components[floor];
+    // add_collision_component_to_entity(floor, 0, 42, floor_sprite->sprite_width * floor_sprite->scale_x,
+    //                                   floor_sprite->sprite_height, true, false, LAYER_WORLD, LAYER_WORLD);
 
     last_frame_time = SDL_GetTicks();
 
     return 0;
 }
+
 void update(float delta_time)
 {
+    // todo 0 because we know that this is the id of the player, later on we need to refactor this to work with any player
+    // for now its only for testing the camera
+    update_camera_system(&camera, MAP_WIDTH, MAP_HEIGHT, TILE_SIZE, 0);
+
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
     {
         update_input_system(entity_id);
@@ -144,22 +152,26 @@ void update(float delta_time)
         update_animation_system(entity_id, delta_time);
     }
 }
+
 void render(void)
 {
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
+
     SDL_RenderClear(renderer);
+
+    update_map_drawing_system(&camera, renderer, MAP_HEIGHT, MAP_WIDTH, TILE_SIZE, tiles);
 
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
     {
-        update_render_system(entity_id, renderer);
+        update_render_system(entity_id, renderer, &camera);
     }
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
     {
-        render_collider_debug(entity_id, renderer);
+        render_collider_debug(entity_id, renderer, &camera);
     }
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
     {
-        render_health_bar(entity_id, renderer);
+        render_health_bar(entity_id, renderer, &camera);
     }
 
     SDL_RenderPresent(renderer);
