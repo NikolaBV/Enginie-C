@@ -95,9 +95,6 @@ static void resolve_overlap(int a, int b, int tile_size, int collider_tile, int 
     Bounds bounds_entity_a = collider_bounds(a);
     Bounds bounds_entity_b = collider_bounds(b);
 
-    printf("a left: %f, b right: %f, a right: %f, b left %f,a top: %f, b bottom: %f, a bottom: %f, b top: %f \n",
-           bounds_entity_a.left, bounds_entity_b.right, bounds_entity_a.right, bounds_entity_b.left, bounds_entity_a.top, bounds_entity_b.bottom, bounds_entity_a.bottom, bounds_entity_b.top);
-
     // only this axis has moved since the last resolve, so only this axis is undone
     float overlap, center_entity_a, center_entity_b;
     if (axis == AXIS_X)
