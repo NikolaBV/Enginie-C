@@ -1,7 +1,6 @@
 #include <SDL3/SDL.h>
 #include <stdio.h>
 
-#include "enginie/core/config.h"
 #include "enginie/core/time.h"
 #include "enginie/ecs/entity.h"
 #include "enginie/platform/platform.h"
@@ -21,8 +20,10 @@
 #define TREE_HEAL 15
 
 SDL_FRect camera = {0, 0, 800, 600};
+int entity_id_for_camera = 0;
 
-static void on_collision_enter(int a, int b)
+static void
+on_collision_enter(int a, int b)
 {
     CollisionComponent *collison_a = &components->collision_components[a];
     CollisionComponent *collison_b = &components->collision_components[b];
@@ -81,6 +82,8 @@ int setup(void)
     if (player_entity_id < 0)
         return 1;
 
+    entity_id_for_camera = player_entity_id;
+
     add_position_component_to_entity(player_entity_id, 100, 100);
     add_sprite_component_to_entity(player_entity_id, player_clips[CLIP_IDLE].texture_id, 32, 32, 3, 3);
     add_keyboard_input_component_to_entity(player_entity_id, wasd_layout);
@@ -111,14 +114,6 @@ int setup(void)
     add_sprite_component_to_entity(tree_entity, texture_id_of_tree, 32, 54, 3, 3);
     add_collision_component_to_entity(tree_entity, 36, 90, 24, 48, true, false, LAYER_WORLD, LAYER_WORLD);
 
-    // int floor = create_entity();
-    // add_position_component_to_entity(floor, 0, 300);
-    // add_sprite_component_to_entity(floor, floor_texture_id, 32, 32, 25, 3);
-
-    // SpriteComponent *floor_sprite = &components->sprite_components[floor];
-    // add_collision_component_to_entity(floor, 0, 42, floor_sprite->sprite_width * floor_sprite->scale_x,
-    //                                   floor_sprite->sprite_height, true, false, LAYER_WORLD, LAYER_WORLD);
-
     last_frame_time = SDL_GetTicks();
 
     return 0;
@@ -126,9 +121,7 @@ int setup(void)
 
 void update(float delta_time)
 {
-    // todo 0 because we know that this is the id of the player, later on we need to refactor this to work with any player
-    // for now its only for testing the camera
-    update_camera_system(&camera, MAP_WIDTH, MAP_HEIGHT, TILE_SIZE, 0);
+    update_camera_system(&camera, MAP_WIDTH, MAP_HEIGHT, TILE_SIZE, entity_id_for_camera);
 
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
     {
@@ -139,11 +132,14 @@ void update(float delta_time)
 
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
         update_position_system(entity_id, delta_time, AXIS_X);
-    update_collision_system(AXIS_X);
+    update_entity_to_tile_collision_system(TILE_SIZE, TILE_WALL, MAP_HEIGHT, MAP_WIDTH, tiles, AXIS_X);
+    update_collision_system(TILE_SIZE, TILE_WALL, MAP_HEIGHT, MAP_WIDTH, tiles, AXIS_X);
 
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
         update_position_system(entity_id, delta_time, AXIS_Y);
-    update_collision_system(AXIS_Y);
+    update_entity_to_tile_collision_system(TILE_SIZE, TILE_WALL, MAP_HEIGHT, MAP_WIDTH, tiles, AXIS_Y);
+    update_collision_system(TILE_SIZE, TILE_WALL, MAP_HEIGHT, MAP_WIDTH, tiles, AXIS_Y);
+
     resolve_collision_events();
 
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)

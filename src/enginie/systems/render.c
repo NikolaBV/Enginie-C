@@ -103,22 +103,22 @@ void render_health_bar(int entity_id, SDL_Renderer *renderer, SDL_FRect *camera)
     SDL_RenderFillRect(renderer, &front);
 }
 
-void update_map_drawing_system(SDL_FRect *camera, SDL_Renderer *renderer, int map_height, int map_width, int tile_size, uint8_t tiles[map_width][map_height])
+void update_map_drawing_system(SDL_FRect *camera, SDL_Renderer *renderer, int map_height, int map_width, int tile_size, uint8_t tiles[map_height][map_width])
 {
     int draw_at_x = 0;
     int draw_at_y = 0;
 
-    for (int x = 0; x < map_height; x++)
+    for (int row = 0; row < map_height; row++)
     {
-        for (int y = 0; y < map_width; y++)
+        for (int col = 0; col < map_width; col++)
         {
             SDL_FRect tile = {draw_at_x - camera->x, draw_at_y - camera->y, tile_size, tile_size};
 
-            if (tiles[x][y] == 0)
+            if (tiles[row][col] == 0)
             {
                 SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
             }
-            else if (tiles[x][y] == 1)
+            else if (tiles[row][col] == 1)
             {
                 SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
             }

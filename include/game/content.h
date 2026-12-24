@@ -17,8 +17,8 @@ typedef enum
     BLACK_LINE
 } Assets_Paths;
 
-#define MAP_WIDTH 40
-#define MAP_HEIGHT 30
+#define MAP_WIDTH 30
+#define MAP_HEIGHT 40
 
 #define TILE_SIZE 64
 
@@ -28,7 +28,7 @@ typedef enum
     TILE_WALL
 } TileType;
 
-extern uint8_t tiles[MAP_WIDTH][MAP_HEIGHT];
+extern uint8_t tiles[MAP_HEIGHT][MAP_WIDTH];
 
 extern const char *assets_paths[];
 

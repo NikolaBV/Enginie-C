@@ -14,6 +14,8 @@ typedef struct
     bool trigger;
 } CollisionPair;
 
+#define COLLISION_TOLERANCE_DISTANCE_IN_PX 0.001
+
 extern int current_collision_count;
 extern CollisionPair collisions[MAX_COLLISIONS];
 
@@ -22,5 +24,8 @@ Bounds collider_bounds(int entity_id);
 bool bounds_overlap(Bounds a, Bounds b);
 bool was_overlapping(int a, int b);
 
-void update_collision_system(Axis axis);
+void update_collision_system(int tile_size, int collider_tile, int map_height, int map_width, uint8_t map[map_height][map_width], Axis axis);
+void update_entity_to_tile_collision_system(int tile_size, int collider_tile, int map_height, int map_width, uint8_t map[map_height][map_width], Axis axis);
 void collision_begin_frame(void);
+
+void resolve_entity_tile_overlap(int entity_id, Bounds tile_bounds, Axis axis);
