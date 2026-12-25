@@ -238,7 +238,7 @@ static void record_pair(int a, int b, bool trigger)
     current_collision_count++;
 }
 
-void update_entity_to_tile_collision_system(int tile_size, int collider_tile, int map_height, int map_width, uint8_t map[map_height][map_width], Axis axis)
+void update_entity_to_tile_collision_system(int tile_size, int collider_tile, int map_height, int map_width, uint8_t map[map_height][map_width], int(get_collision_type_by_texture_tile_type)(uint8_t texture_tile_type), Axis axis)
 {
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
     {
@@ -258,7 +258,11 @@ void update_entity_to_tile_collision_system(int tile_size, int collider_tile, in
         for (int row = entity_bounds.top / tile_size; row <= entity_bounds.bottom / tile_size; ++row)
         {
             for (int col = entity_bounds.left / tile_size; col <= entity_bounds.right / tile_size; ++col)
-                if (map[row][col] == collider_tile)
+            {
+
+                int collision_tile_type = get_collision_type_by_texture_tile_type(map[row][col]);
+
+                if (collision_tile_type == collider_tile)
                 {
 
                     int wall_x = col * tile_size;
@@ -275,6 +279,7 @@ void update_entity_to_tile_collision_system(int tile_size, int collider_tile, in
 
                     resolve_entity_tile_overlap(entity_id, wall_bounds, axis);
                 }
+            }
         }
     }
 }

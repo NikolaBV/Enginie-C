@@ -22,8 +22,7 @@
 SDL_FRect camera = {0, 0, 800, 600};
 int entity_id_for_camera = 0;
 
-static void
-on_collision_enter(int a, int b)
+static void on_collision_enter(int a, int b)
 {
     CollisionComponent *collison_a = &components->collision_components[a];
     CollisionComponent *collison_b = &components->collision_components[b];
@@ -71,12 +70,23 @@ int setup(void)
         return 1;
 
     uint32_t texture_id_of_tree = load_texture_or_fail(assets_paths[PLANTS], renderer);
-    uint32_t floor_texture_id = load_image_as_texture(assets_paths[BLACK_LINE], renderer);
+    uint32_t grass_floor_texture_id = load_image_as_texture(assets_paths[GRASS_FLOOR], renderer);
+    uint32_t stone_tile_texture_id = load_image_as_texture(assets_paths[STONE_TILE], renderer);
+    uint32_t wood_tile_texture_id = load_image_as_texture(assets_paths[WOOD_TILE], renderer);
 
     if (texture_id_of_tree == UINT32_MAX)
         return 1;
-    if (floor_texture_id == UINT32_MAX)
+
+    if (grass_floor_texture_id == UINT32_MAX)
         return 1;
+
+    asset_path_to_texture_id[GRASS_FLOOR] = grass_floor_texture_id;
+    asset_path_to_texture_id[STONE_TILE] = stone_tile_texture_id;
+    asset_path_to_texture_id[WOOD_TILE] = wood_tile_texture_id;
+
+    texture_tile_to_collision_tile[GRASS_FLOOR] = FLOOR_TILE;
+    texture_tile_to_collision_tile[STONE_TILE] = WALL_TILE;
+    texture_tile_to_collision_tile[WOOD_TILE] = WALL_TILE;
 
     int player_entity_id = create_entity();
     if (player_entity_id < 0)
@@ -84,7 +94,7 @@ int setup(void)
 
     entity_id_for_camera = player_entity_id;
 
-    add_position_component_to_entity(player_entity_id, 100, 100);
+    add_position_component_to_entity(player_entity_id, 0, 0);
     add_sprite_component_to_entity(player_entity_id, player_clips[CLIP_IDLE].texture_id, 32, 32, 3, 3);
     add_keyboard_input_component_to_entity(player_entity_id, wasd_layout);
     add_animation_component_to_entity(player_entity_id);
@@ -97,7 +107,7 @@ int setup(void)
     if (second_player_entity < 0)
         return 1;
 
-    add_position_component_to_entity(second_player_entity, 200, 200);
+    add_position_component_to_entity(second_player_entity, 500, 500);
     add_sprite_component_to_entity(second_player_entity, player_clips[CLIP_IDLE].texture_id, 32, 32, 3, 3);
     add_keyboard_input_component_to_entity(second_player_entity, arrows_layout);
     add_animation_component_to_entity(second_player_entity);
@@ -119,6 +129,10 @@ int setup(void)
     return 0;
 }
 
+int get_collision_type_by_texture_tile_type(uint8_t texture_tile_type)
+{
+    return texture_tile_to_collision_tile[texture_tile_type];
+}
 void update(float delta_time)
 {
     update_camera_system(&camera, MAP_WIDTH, MAP_HEIGHT, TILE_SIZE, entity_id_for_camera);
@@ -132,13 +146,13 @@ void update(float delta_time)
 
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
         update_position_system(entity_id, delta_time, AXIS_X);
-    update_entity_to_tile_collision_system(TILE_SIZE, TILE_WALL, MAP_HEIGHT, MAP_WIDTH, tiles, AXIS_X);
-    update_collision_system(TILE_SIZE, TILE_WALL, MAP_HEIGHT, MAP_WIDTH, tiles, AXIS_X);
+    update_entity_to_tile_collision_system(TILE_SIZE, WALL_TILE, MAP_HEIGHT, MAP_WIDTH, tiles, get_collision_type_by_texture_tile_type, AXIS_X);
+    update_collision_system(TILE_SIZE, WALL_TILE, MAP_HEIGHT, MAP_WIDTH, tiles, AXIS_X);
 
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
         update_position_system(entity_id, delta_time, AXIS_Y);
-    update_entity_to_tile_collision_system(TILE_SIZE, TILE_WALL, MAP_HEIGHT, MAP_WIDTH, tiles, AXIS_Y);
-    update_collision_system(TILE_SIZE, TILE_WALL, MAP_HEIGHT, MAP_WIDTH, tiles, AXIS_Y);
+    update_entity_to_tile_collision_system(TILE_SIZE, WALL_TILE, MAP_HEIGHT, MAP_WIDTH, tiles, get_collision_type_by_texture_tile_type, AXIS_Y);
+    update_collision_system(TILE_SIZE, WALL_TILE, MAP_HEIGHT, MAP_WIDTH, tiles, AXIS_Y);
 
     resolve_collision_events();
 
@@ -149,13 +163,18 @@ void update(float delta_time)
     }
 }
 
+uint32_t get_tile_texture(uint8_t tile_type)
+{
+    return asset_path_to_texture_id[tile_type];
+}
+
 void render(void)
 {
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
 
     SDL_RenderClear(renderer);
 
-    update_map_drawing_system(&camera, renderer, MAP_HEIGHT, MAP_WIDTH, TILE_SIZE, tiles);
+    update_map_drawing_system(&camera, renderer, MAP_HEIGHT, MAP_WIDTH, TILE_SIZE, get_tile_texture, tiles);
 
     for (int entity_id = 0; entity_id < number_of_entities; ++entity_id)
     {

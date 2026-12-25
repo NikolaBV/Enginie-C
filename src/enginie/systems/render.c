@@ -103,7 +103,7 @@ void render_health_bar(int entity_id, SDL_Renderer *renderer, SDL_FRect *camera)
     SDL_RenderFillRect(renderer, &front);
 }
 
-void update_map_drawing_system(SDL_FRect *camera, SDL_Renderer *renderer, int map_height, int map_width, int tile_size, uint8_t tiles[map_height][map_width])
+void update_map_drawing_system(SDL_FRect *camera, SDL_Renderer *renderer, int map_height, int map_width, int tile_size, uint32_t(get_tile_texture)(uint8_t tile_value), uint8_t tiles[map_height][map_width])
 {
     int draw_at_x = 0;
     int draw_at_y = 0;
@@ -112,17 +112,13 @@ void update_map_drawing_system(SDL_FRect *camera, SDL_Renderer *renderer, int ma
     {
         for (int col = 0; col < map_width; col++)
         {
-            SDL_FRect tile = {draw_at_x - camera->x, draw_at_y - camera->y, tile_size, tile_size};
+            SDL_FRect destination_rect = {draw_at_x - camera->x, draw_at_y - camera->y, tile_size, tile_size};
+            SDL_FRect src_rect = {0, 0, tile_size, tile_size};
 
-            if (tiles[row][col] == 0)
-            {
-                SDL_SetRenderDrawColor(renderer, 255, 0, 0, 255);
-            }
-            else if (tiles[row][col] == 1)
-            {
-                SDL_SetRenderDrawColor(renderer, 0, 255, 0, 255);
-            }
-            SDL_RenderRect(renderer, &tile);
+            uint32_t tile_texture_id = get_tile_texture(tiles[row][col]);
+            SDL_Texture *tile_texture = get_texture_by_texture_id(tile_texture_id);
+
+            SDL_RenderTexture(renderer, tile_texture, &src_rect, &destination_rect);
 
             draw_at_x += tile_size;
         }
