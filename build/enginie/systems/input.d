@@ -1,7 +1,0 @@
-build/enginie/systems/input.o: src/enginie/systems/input.c \
- include/enginie/ecs/entity.h include/enginie/core/config.h \
- include/enginie/ecs/components.h include/enginie/systems/input.h
-include/enginie/ecs/entity.h:
-include/enginie/core/config.h:
-include/enginie/ecs/components.h:
-include/enginie/systems/input.h:

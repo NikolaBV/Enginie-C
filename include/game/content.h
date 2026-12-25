@@ -14,10 +14,22 @@ typedef enum
 typedef enum
 {
     PLANTS,
-    BLACK_LINE
+    GRASS_FLOOR,
+    STONE_TILE,
+    WOOD_TILE
 } Assets_Paths;
 
+#define MAP_WIDTH 30
+#define MAP_HEIGHT 40
+
+#define TILE_SIZE 32
+
+extern uint8_t tiles[MAP_HEIGHT][MAP_WIDTH];
+
 extern const char *assets_paths[];
+
+extern uint32_t asset_path_to_texture_id[];
+extern uint32_t texture_tile_to_collision_tile[];
 
 extern const int player_clip_count;
 extern AnimationClip player_clips[];
